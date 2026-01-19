@@ -1,4 +1,3 @@
-
 #include "zen_facts.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -362,7 +361,18 @@ static int has_triggered = 0;
 void zen_init(void)
 {
     struct timespec ts;
+#if defined(__MINGW32__) || defined(__MINGW64__)
+    // Code for any MinGW version
+    FILETIME ft;
+    GetSystemTimeAsFileTime(&ft);
+    ULARGE_INTEGER ui;
+    ui.LowPart = ft.dwLowDateTime;
+    ui.HighPart = ft.dwHighDateTime;
+    ts.tv_sec = (time_t)((ui.QuadPart / 10000000ULL) - 11644473600ULL);
+    ts.tv_nsec = (long)((ui.QuadPart % 10000000ULL) * 100);
+#else
     clock_gettime(CLOCK_REALTIME, &ts);
+#endif
     srand(ts.tv_nsec ^ getpid());
 }
 

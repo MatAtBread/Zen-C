@@ -4248,7 +4248,13 @@ ASTNode *parse_import(ParserContext *ctx, Lexer *l)
     }
 
     // Canonicalize path to avoid duplicates (for example: "./std/io.zc" vs "std/io.zc")
+#if defined(__MINGW32__) || defined(__MINGW64__)
+    char _real_fn[MAX_PATH];
+    char *real_fn = _real_fn;
+    _fullpath(real_fn, fn, MAX_PATH);
+#else
     char *real_fn = realpath(fn, NULL);
+#endif
     if (real_fn)
     {
         free(fn);
